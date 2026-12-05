@@ -12,6 +12,7 @@ import android.graphics.BitmapFactory;
 import androidx.core.content.FileProvider;
 import java.io.*;
 import java.util.*;
+import android.util.Base64;
 
 public class MainActivity extends Activity {
   LinearLayout root, list;
