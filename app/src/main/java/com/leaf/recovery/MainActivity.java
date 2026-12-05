@@ -28,7 +28,10 @@ public class MainActivity extends Activity {
     root=new LinearLayout(this);root.setOrientation(1);root.setPadding(16,16,16,8);root.setBackgroundColor(0xfff5faf6);
     TextView title=new TextView(this);title.setText("LeafRecovery");title.setTextSize(27);title.setTextColor(0xff17633e);title.setTypeface(null,1);root.addView(title);
     TextView sub=new TextView(this);sub.setText("Ta bibliothèque multimédia centrale");sub.setTextColor(0xff52665a);root.addView(sub);
-    search=new EditText(this);search.setSingleLine(true);search.setHint("Rechercher un contenu…");root.addView(search);
+    search=new EditText(this);search.setSingleLine(true);search.setHint("Rechercher dans ma bibliothèque…");root.addView(search);
+    LinearLayout discovery=new LinearLayout(this);
+    Button external=btn("Recherche Pinterest / YouTube / Instagram");external.setOnClickListener(v->externalSearch());discovery.addView(external,new LinearLayout.LayoutParams(0,-2,1));
+    Button colors=btn("LeafColour");colors.setOnClickListener(v->showLeafColour());discovery.addView(colors,new LinearLayout.LayoutParams(0,-2,1));root.addView(discovery);
     LinearLayout actions=new LinearLayout(this);Button add=btn("Importer");add.setOnClickListener(v->pick());actions.addView(add,new LinearLayout.LayoutParams(0,-2,1));Button cat=btn("Gérer catégories");cat.setOnClickListener(v->manageCategories());actions.addView(cat,new LinearLayout.LayoutParams(0,-2,1));root.addView(actions);
     HorizontalScrollView hs=new HorizontalScrollView(this);LinearLayout chips=new LinearLayout(this);for(String c:categories){Button b=btn(c);b.setOnClickListener(v->{active=c;render();});chips.addView(b);}Button all=btn("Toutes");all.setOnClickListener(v->{active="Toutes";render();});chips.addView(all);hs.addView(chips);root.addView(hs);
     TextView h=new TextView(this);h.setText("Contenus reçus");h.setTextSize(20);h.setPadding(0,12,0,6);root.addView(h);
@@ -38,6 +41,16 @@ public class MainActivity extends Activity {
     setContentView(root);render();
   }
   Button btn(String s){Button b=new Button(this);b.setText(s);return b;}
+  void externalSearch(){EditText q=new EditText(this);q.setSingleLine(true);q.setHint("Que veux-tu trouver ?");
+    String[] providers={"Pinterest","YouTube","Instagram"};
+    new AlertDialog.Builder(this).setTitle("Rechercher dans un service").setView(q).setItems(providers,(d,w)->{
+      String term=q.getText().toString().trim();if(term.isEmpty()){Toast.makeText(this,"Saisis une recherche.",Toast.LENGTH_SHORT).show();return;}
+      try{String e=java.net.URLEncoder.encode(term,"UTF-8");String u=w==0?"https://www.pinterest.com/search/pins/?q="+e:w==1?"https://www.youtube.com/results?search_query="+e:"https://www.instagram.com/explore/search/keywords/?q="+e;startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}
+      catch(Exception ex){Toast.makeText(this,"Recherche impossible.",Toast.LENGTH_LONG).show();}
+    }).setNegativeButton("Annuler",null).show();
+  }
+  void showLeafColour(){String[] n={"Leaf Navy #0F1B2B","Leaf Green #22C55E","Pinterest #C52D43","YouTube #E62117","Instagram #C13584","Printemps #74B86A","Été #F4B942","Automne #C56A32","Hiver #8BB9E8"};int[] c={0xff0f1b2b,0xff22c55e,0xffc52d43,0xffe62117,0xffc13584,0xff74b86a,0xfff4b942,0xffc56a32,0xff8bb9e8};LinearLayout p=new LinearLayout(this);p.setOrientation(1);p.setPadding(20,12,20,12);for(int i=0;i<n.length;i++){TextView v=new TextView(this);v.setText("   "+n[i]);v.setTextColor(i==0?0xffffffff:0xff142033);v.setTextSize(15);v.setPadding(12,12,12,12);v.setBackgroundColor(c[i]);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=5;p.addView(v,lp);}new AlertDialog.Builder(this).setTitle("LeafColour — palette").setView(p).setPositiveButton("Fermer",null).show();
+  }
   void pick(){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","video/*"});i.addCategory(Intent.CATEGORY_OPENABLE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,9);}
   protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);if(r==9&&c==-1&&d!=null&&d.getData()!=null)copy(d.getData(),"Import local");}
   void receive(Intent i){if(i==null)return;String a=i.getAction();if(Intent.ACTION_SEND.equals(a)){Uri u=i.getParcelableExtra(Intent.EXTRA_STREAM);if(u!=null)copy(u,"Partagé depuis Android");else{CharSequence t=i.getCharSequenceExtra(Intent.EXTRA_TEXT);if(t!=null)addLink(t.toString());}}else if(Intent.ACTION_SEND_MULTIPLE.equals(a)){ArrayList<Uri> us=i.getParcelableArrayListExtra(Intent.EXTRA_STREAM);if(us!=null)for(Uri u:us)copy(u,"Partagé depuis Android");}}
