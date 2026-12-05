@@ -30,7 +30,7 @@ public class MainActivity extends Activity {
     TextView sub=new TextView(this);sub.setText("Ta bibliothèque multimédia centrale");sub.setTextColor(0xff52665a);root.addView(sub);
     search=new EditText(this);search.setSingleLine(true);search.setHint("Rechercher dans ma bibliothèque…");root.addView(search);
     LinearLayout discovery=new LinearLayout(this);
-    Button external=btn("Recherche Pinterest / YouTube / Instagram");external.setOnClickListener(v->externalSearch());discovery.addView(external,new LinearLayout.LayoutParams(0,-2,1));
+    Button external=btn("Recherche réseaux sociaux");external.setOnClickListener(v->externalSearch());discovery.addView(external,new LinearLayout.LayoutParams(0,-2,1));
     Button colors=btn("LeafColour");colors.setOnClickListener(v->showLeafColour());discovery.addView(colors,new LinearLayout.LayoutParams(0,-2,1));root.addView(discovery);
     LinearLayout actions=new LinearLayout(this);Button add=btn("Importer");add.setOnClickListener(v->pick());actions.addView(add,new LinearLayout.LayoutParams(0,-2,1));Button cat=btn("Gérer catégories");cat.setOnClickListener(v->manageCategories());actions.addView(cat,new LinearLayout.LayoutParams(0,-2,1));root.addView(actions);
     HorizontalScrollView hs=new HorizontalScrollView(this);LinearLayout chips=new LinearLayout(this);for(String c:categories){Button b=btn(c);b.setOnClickListener(v->{active=c;render();});chips.addView(b);}Button all=btn("Toutes");all.setOnClickListener(v->{active="Toutes";render();});chips.addView(all);hs.addView(chips);root.addView(hs);
@@ -42,14 +42,31 @@ public class MainActivity extends Activity {
   }
   Button btn(String s){Button b=new Button(this);b.setText(s);return b;}
   void externalSearch(){EditText q=new EditText(this);q.setSingleLine(true);q.setHint("Que veux-tu trouver ?");
-    String[] providers={"Pinterest","YouTube","Instagram"};
-    new AlertDialog.Builder(this).setTitle("Rechercher dans un service").setView(q).setItems(providers,(d,w)->{
+    String[] providers={"Pinterest","YouTube","Instagram","Reddit","TikTok","Facebook","X","Threads","Twitch","Vimeo","Dailymotion","Tumblr","Snapchat","Recherche Web"};
+    new AlertDialog.Builder(this).setTitle("Choisir un réseau ou un moteur").setView(q).setItems(providers,(d,w)->{
       String term=q.getText().toString().trim();if(term.isEmpty()){Toast.makeText(this,"Saisis une recherche.",Toast.LENGTH_SHORT).show();return;}
-      try{String e=java.net.URLEncoder.encode(term,"UTF-8");String u=w==0?"https://www.pinterest.com/search/pins/?q="+e:w==1?"https://www.youtube.com/results?search_query="+e:"https://www.instagram.com/explore/search/keywords/?q="+e;startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}
-      catch(Exception ex){Toast.makeText(this,"Recherche impossible.",Toast.LENGTH_LONG).show();}
+      try{String e=java.net.URLEncoder.encode(term,"UTF-8");String u;
+        switch(w){
+          case 0:u="https://www.pinterest.com/search/pins/?q="+e;break;
+          case 1:u="https://www.youtube.com/results?search_query="+e;break;
+          case 2:u="https://www.instagram.com/explore/search/keywords/?q="+e;break;
+          case 3:u="https://www.reddit.com/search/?q="+e;break;
+          case 4:u="https://www.tiktok.com/search?q="+e;break;
+          case 5:u="https://www.facebook.com/search/top/?q="+e;break;
+          case 6:u="https://x.com/search?q="+e;break;
+          case 7:u="https://www.threads.net/search?q="+e;break;
+          case 8:u="https://www.twitch.tv/search?term="+e;break;
+          case 9:u="https://vimeo.com/search?q="+e;break;
+          case 10:u="https://www.dailymotion.com/search/"+e;break;
+          case 11:u="https://www.tumblr.com/search/"+e;break;
+          case 12:u="https://www.snapchat.com/";break;
+          default:u="https://www.google.com/search?q="+e;
+        }
+        startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));
+      }catch(Exception ex){Toast.makeText(this,"Recherche impossible.",Toast.LENGTH_LONG).show();}
     }).setNegativeButton("Annuler",null).show();
   }
-  void showLeafColour(){String[] n={"Leaf Navy #0F1B2B","Leaf Green #22C55E","Pinterest #C52D43","YouTube #E62117","Instagram #C13584","Printemps #74B86A","Été #F4B942","Automne #C56A32","Hiver #8BB9E8"};int[] c={0xff0f1b2b,0xff22c55e,0xffc52d43,0xffe62117,0xffc13584,0xff74b86a,0xfff4b942,0xffc56a32,0xff8bb9e8};LinearLayout p=new LinearLayout(this);p.setOrientation(1);p.setPadding(20,12,20,12);for(int i=0;i<n.length;i++){TextView v=new TextView(this);v.setText("   "+n[i]);v.setTextColor(i==0?0xffffffff:0xff142033);v.setTextSize(15);v.setPadding(12,12,12,12);v.setBackgroundColor(c[i]);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=5;p.addView(v,lp);}new AlertDialog.Builder(this).setTitle("LeafColour — palette").setView(p).setPositiveButton("Fermer",null).show();
+  void showLeafColour(){String[] n={"Leaf Navy #0F1B2B","Leaf Green #22C55E","Pinterest #C52D43","YouTube #E62117","Instagram #C13584","Leaf Science #16A34A","Leaf Technologie #8B5CF6","Leaf Math #F59E0B","Leaf Physique-Chimie #FACC15","Leaf Français #9F1239","Leaf English #2563EB","Leaf Langues #0F766E","Leaf Biologie #84CC16","Leaf Arts #DB2777","Leaf Musique #0891B2","Leaf Code #4F46E5","Printemps #74B86A","Été #F4B942","Automne #C56A32","Hiver #8BB9E8"};int[] c={0xff0f1b2b,0xff22c55e,0xffc52d43,0xffe62117,0xffc13584,0xff16a34a,0xff8b5cf6,0xfff59e0b,0xfffacc15,0xff9f1239,0xff2563eb,0xff0f766e,0xff84cc16,0xffdb2777,0xff0891b2,0xff4f46e5,0xff74b86a,0xfff4b942,0xffc56a32,0xff8bb9e8};LinearLayout p=new LinearLayout(this);p.setOrientation(1);p.setPadding(20,12,20,12);for(int i=0;i<n.length;i++){TextView v=new TextView(this);v.setText("   "+n[i]);v.setTextColor(i==0?0xffffffff:0xff142033);v.setTextSize(15);v.setPadding(12,12,12,12);v.setBackgroundColor(c[i]);LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=5;p.addView(v,lp);}new AlertDialog.Builder(this).setTitle("LeafColour — palette").setView(p).setPositiveButton("Fermer",null).show();
   }
   void pick(){Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.setType("*/*");i.putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","video/*"});i.addCategory(Intent.CATEGORY_OPENABLE);i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,9);}
   protected void onActivityResult(int r,int c,Intent d){super.onActivityResult(r,c,d);if(r==9&&c==-1&&d!=null&&d.getData()!=null)copy(d.getData(),"Import local");}
